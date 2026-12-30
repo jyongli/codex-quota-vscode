@@ -3,7 +3,7 @@
   "displayName": "Codex Quota",
   "description": "%main.description%",
   "icon": "resources/icon.png",
-  "version": "0.1.18",
+  "version": "0.1.19",
   "publisher": "ujyong",
   "license": "MIT",
   "repository": {
