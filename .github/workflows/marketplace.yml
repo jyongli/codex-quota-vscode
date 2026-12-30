@@ -4,73 +4,60 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Existing tested GitHub release tag, for example v0.1.17'
+        description: 'Existing tested GitHub release tag, for example v0.1.19'
         required: true
-        default: v0.1.17
+        default: v0.1.19
         type: string
-  push:
-    branches: [main]
-    paths: ['.github/workflows/marketplace.yml']
+  release:
+    types: [published]
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: codex-quota-marketplace
+  group: codex-quota-marketplace-${{ inputs.release_tag || github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
+          persist-credentials: false
           fetch-depth: 0
-      - name: Check Marketplace credential
-        id: credential
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        shell: bash
-        run: |
-          if [ -z "$VSCE_PAT" ]; then
-            echo 'ready=false' >> "$GITHUB_OUTPUT"
-            echo '::notice title=Marketplace credential missing::VSCE_PAT is not configured; no upload was attempted.'
-            cat >> "$GITHUB_STEP_SUMMARY" <<'SUMMARY'
-          Marketplace publication has not run: repository secret `VSCE_PAT` is missing.
-
-          Create or confirm Marketplace publisher `ujyong`, add an Azure DevOps PAT with **Marketplace: Manage** permissions as repository secret `VSCE_PAT`, then run this workflow manually with tag `v0.1.17`.
-
-          Alternatively, upload the release VSIX directly in Marketplace publisher `ujyong` using your Microsoft account; browser upload does not require this GitHub secret.
-
-          No credentials should be added to source files or pasted into chat.
-          SUMMARY
-          else
-            echo 'ready=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@v4
-        if: steps.credential.outputs.ready == 'true'
         with:
           node-version: 22
           cache: npm
       - name: Select and verify tested release
-        if: steps.credential.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          REQUESTED_TAG: ${{ inputs.release_tag }}
+          REQUESTED_TAG: ${{ inputs.release_tag || github.event.release.tag_name }}
         shell: bash
         run: |
-          release_tag="${REQUESTED_TAG:-v$(node -p "require('./package.json').version")}"
+          release_tag="$REQUESTED_TAG"
           [[ "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Invalid stable release tag'; exit 1; }
           release_sha="$(git rev-parse "refs/tags/$release_tag^{commit}")"
-          gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --commit "$release_sha" --limit 100 \
-            --json headSha,conclusion --jq '.[] | select(.conclusion == "success") | .headSha' \
-            > "$RUNNER_TEMP/codex-quota-successful-tests.txt"
-          grep -Fxq "$release_sha" "$RUNNER_TEMP/codex-quota-successful-tests.txt" || {
-            echo 'This release commit has no successful Windows/Linux Test and package run.'
-            exit 1
-          }
+          git merge-base --is-ancestor "$release_sha" HEAD
+          gh release view "$release_tag" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease \
+            | jq -e '(.isDraft or .isPrerelease) | not'
+          for attempt in {1..60}; do
+            runs="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --commit "$release_sha" \
+              --json status,conclusion)"
+            if jq -e 'any(.[]; .conclusion == "success")' <<< "$runs" >/dev/null; then
+              break
+            fi
+            if [ "$attempt" = 60 ] || ! jq -e 'any(.[]; .status != "completed")' <<< "$runs" >/dev/null; then
+              echo "::error::No successful Windows/Linux CI run for $release_sha"
+              exit 1
+            fi
+            sleep 10
+          done
           release_version="${release_tag#v}"
           git show "$release_tag:package.json" > "$RUNNER_TEMP/codex-quota-release-manifest.json"
           release_name="$(node -p "require(process.argv[1]).name" "$RUNNER_TEMP/codex-quota-release-manifest.json")"
@@ -85,22 +72,22 @@ jobs:
           (cd "$release_dir" && sha256sum --check "$release_file.sha256")
           printf '%s\n' "RELEASE_VERSION=$release_version" "MARKETPLACE_VSIX=$release_dir/$release_file" >> "$GITHUB_ENV"
       - run: npm ci
-        if: steps.credential.outputs.ready == 'true'
       - name: Validate the existing single-VSIX package
-        if: steps.credential.outputs.ready == 'true'
         run: node scripts/verify-marketplace.mjs "$MARKETPLACE_VSIX" "$RELEASE_VERSION"
       - name: Verify publisher access
-        if: steps.credential.outputs.ready == 'true'
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx --no-install vsce verify-pat ujyong
+        run: |
+          if [ -z "$VSCE_PAT" ]; then
+            echo "::error::Add repository secret VSCE_PAT (Marketplace Manage), then rerun this job."
+            exit 1
+          fi
+          npx --no-install vsce verify-pat ujyong
       - name: Publish the tested VSIX
-        if: steps.credential.outputs.ready == 'true'
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: npx --no-install vsce publish --packagePath "$MARKETPLACE_VSIX" --skip-duplicate
       - name: Record Marketplace submission
-        if: steps.credential.outputs.ready == 'true'
         shell: bash
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<SUMMARY
@@ -111,7 +98,6 @@ jobs:
           Marketplace validation and indexing can take several minutes. One VSIX and one extension ID are published; the same extension runs on its installation host locally or remotely.
           SUMMARY
       - name: Check public Marketplace visibility
-        if: steps.credential.outputs.ready == 'true'
         shell: bash
         run: |
           for attempt in 1 2 3 4 5 6; do

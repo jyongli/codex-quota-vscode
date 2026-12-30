@@ -93,6 +93,14 @@ jobs:
             --verify-tag \
             --title "Codex Quota $RELEASE_TAG" \
             --notes-file "$RELEASE_DIR/NOTES.md"
+      # Releases created by GITHUB_TOKEN do not trigger release.published.
+      - name: Dispatch Marketplace publication for stable releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            gh workflow run marketplace.yml --repo "$GITHUB_REPOSITORY" --ref main -f release_tag="$RELEASE_TAG"
+          fi
       - name: Cancel superseded active main-branch tests after successful validation
         env:
           GH_TOKEN: ${{ github.token }}
