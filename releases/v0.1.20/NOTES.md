@@ -1,0 +1,2 @@
+- 悬浮详情单独列出积分余额。状态栏和详情随界面语言切换，只显示整数部分，不四舍五入。
+- Credits now appear on a separate tooltip line. Both the tooltip and status bar follow the interface language and omit fractional credits without rounding.

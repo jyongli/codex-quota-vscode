@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.20
+
+- 悬浮详情单独列出积分余额。状态栏和详情随界面语言切换，只显示整数部分，不四舍五入。
+- Credits now appear on a separate tooltip line. Both the tooltip and status bar follow the interface language and omit fractional credits without rounding.
+
 ## 0.1.19
 
 - 周额度用完或未返回时，状态栏自动切换到 Credits。周额度恢复后，下一次刷新自动切回百分比。悬浮详情始终保留可用的 Credits 余额。

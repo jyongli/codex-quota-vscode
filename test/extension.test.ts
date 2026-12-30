@@ -420,16 +420,22 @@ test('Credits 与当前查询环境的全局配置路径一起显示', async () 
   try {
     await h.api.refresh();
     const state = h.api.getState();
-    assert.equal(state.text, 'Codex [本地] 417 Credits');
-    assert.match(state.tooltip, /417 Credits/);
+    assert.equal(state.text, 'Codex [本地] 417 积分');
+    assert.match(state.tooltip, /^积分余额：417$/m);
     assert.ok(state.tooltip.includes(path.join(h.home, 'AGENTS.md')));
-    for (const [usedPercent, expected] of [[1, '周 99%'], [100, '417 Credits'], [0, '周 100%']] as const) {
+    const config = workspace.getConfiguration('codexQuota');
+    for (const [usedPercent, expected] of [[2, '周 98%'], [100, '416 积分'], [0, '周 100%']] as const) {
       await writeFile(path.join(h.home, 'scenario.json'), JSON.stringify({
-        quota: { rateLimits: { credits: { balance: '417' }, secondary: { usedPercent, windowDurationMins: 10080 } } }
+        quota: { rateLimits: { credits: { balance: '416.8963795000' }, secondary: { usedPercent, windowDurationMins: 10080 } } }
       }));
       await h.api.refresh();
       assert.equal(h.api.getState().text, 'Codex [本地] ' + expected);
-      assert.match(h.api.getState().tooltip, /417 Credits/);
+      assert.ok(h.api.getState().tooltip.includes(`剩余：周 ${100 - usedPercent}%\n积分余额：416\n`));
+      await config.update('language', 'en', mock.ConfigurationTarget.Workspace);
+      assert.ok(h.api.getState().tooltip.includes(`Remaining: Week ${100 - usedPercent}%\nCredits: 416\n`));
+      assert.match(h.api.getState().tooltip, /Global AGENTS\.md path:/);
+      if (usedPercent === 100) assert.equal(h.api.getState().text, 'Codex [Local] 416 Credits');
+      await config.update('language', 'zh-CN', mock.ConfigurationTarget.Workspace);
     }
   } finally { await h.dispose(); }
 });

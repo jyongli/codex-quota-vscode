@@ -2,7 +2,7 @@
 
 [中文](README.md) | English
 
-The status bar switches to Credits when weekly quota is exhausted or missing, and switches back on refresh when weekly quota returns. The tooltip always includes available Credits. The tooltip lists the default global AGENTS.md path for the selected Codex home, without checking existence or project instructions.
+The status bar switches to Credits when weekly quota is exhausted or missing, and switches back on refresh when weekly quota returns. The tooltip shows available Credits on a separate line. Both views use the selected language and truncate fractional credits. The tooltip lists the default global AGENTS.md path for the selected Codex home, without checking existence or project instructions.
 
 Codex Quota is a **Visual Studio Code extension** that displays the remaining quota for the extension host’s currently signed-in **Codex CLI ChatGPT account**.
 
@@ -16,9 +16,9 @@ Codex Quota is a **Visual Studio Code extension** that displays the remaining qu
 
 Use desktop VS Code 1.95+. Existing official Codex CLI installations are reused. If the default `codex` command is missing, the extension automatically installs the official npm package on that host; this requires npm and network access. Codex CLI 0.116.0+ is recommended.
 
-Download version 0.1.19 from [GitHub Releases](https://github.com/jyongli/codex-quota-vscode/releases):
+Download version 0.1.20 from [GitHub Releases](https://github.com/jyongli/codex-quota-vscode/releases):
 
-- [Codex Quota VSIX](https://github.com/jyongli/codex-quota-vscode/releases/download/v0.1.19/codex-quota-monitor-ujyong-0.1.19.vsix)
+- [Codex Quota VSIX](https://github.com/jyongli/codex-quota-vscode/releases/download/v0.1.20/codex-quota-monitor-ujyong-0.1.20.vsix)
 
 Install using **Extensions → … → Install from VSIX**. In a local window install under **Local**. In an SSH / WSL / Dev Container / desktop Codespaces window install the **same extension, same VSIX** on that remote host using the remote Extensions group or **Install from VSIX**. A missing CLI is automatically installed on that machine; sign in there with ChatGPT.
 

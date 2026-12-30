@@ -81,14 +81,21 @@ export function percent(window: QuotaWindow | undefined): string {
   return `${Math.round(window.remainingPercent * 10) / 10}%`;
 }
 
-export function quotaText(quota: Quota, language: Language = 'zh-CN', view: 'status' | 'details' = 'status'): string {
-  const windows = quota.fiveHour
+export function creditText(balance: string): string {
+  return balance.split('.')[0].replace(/^-0$/, '0');
+}
+
+export function windowText(quota: Quota, language: Language): string {
+  return quota.fiveHour
     ? t(language, 'quotaBoth', { five: percent(quota.fiveHour), weekly: percent(quota.weekly) })
     : t(language, 'quotaWeekly', { weekly: percent(quota.weekly) });
-  if (quota.credits === undefined) return windows;
-  const credits = quota.credits + ' Credits';
-  if (view === 'details') return quota.weekly || quota.fiveHour ? windows + ' · ' + credits : credits;
-  return quota.weekly && quota.weekly.remainingPercent > 0 ? windows : credits;
+}
+
+export function quotaText(quota: Quota, language: Language = 'zh-CN'): string {
+  if (quota.credits !== undefined && !quota.weekly?.remainingPercent) {
+    return t(language, 'creditStatus', { value: creditText(quota.credits) });
+  }
+  return windowText(quota, language);
 }
 
 export function accountText(account: Account, language: Language = 'zh-CN'): string {

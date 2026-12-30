@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import path from 'node:path';
 import { CodexQueryError, queryCodex, Snapshot } from './cli';
 import { activeTarget, hostIpAddress, ExecutionTarget } from './environment';
-import { accountText, quotaText, QuotaWindow } from './quota';
+import { accountText, creditText, quotaText, QuotaWindow, windowText } from './quota';
 import { errorMessage, Language, Message, MessageKey, resolveLanguage, t, text } from './i18n';
 import { getPublicIp } from './publicIp';
 import { ensureCli } from './cliInstall';
@@ -313,7 +313,11 @@ class QuotaController implements vscode.Disposable, QuotaApi {
       lines.push(this.t('agentsPath', { value: singleLine(path.join(snapshot.codexHome, 'AGENTS.md')) }));
       lines.push(this.t('account', { value: singleLine(accountText(snapshot.account, language)) }));
       if (snapshot.quota) {
-        lines.push(this.t('remaining', { value: quotaText(snapshot.quota, language, 'details') }));
+        const { credits, weekly, fiveHour } = snapshot.quota;
+        if (weekly || fiveHour || credits === undefined) {
+          lines.push(this.t('remaining', { value: windowText(snapshot.quota, language) }));
+        }
+        if (credits !== undefined) lines.push(this.t('credits', { value: creditText(credits) }));
         if (snapshot.quota.fiveHour) lines.push(resetText(this.t('fiveHourQuota'), snapshot.quota.fiveHour, language));
         lines.push(resetText(this.t('weeklyQuota'), snapshot.quota.weekly, language));
         if (!snapshot.quota.weekly) lines.push(this.t('unknownWeek'));
