@@ -22,6 +22,7 @@ const messages = {
   sourceLimits: ['仅查询此插件宿主可访问的配置账号；官方插件的其他 SSH 连接、其他宿主及 Windows 内的 WSL 登录状态不在自动查询范围。', 'Only configuration accounts accessible to this extension host are queried. Other IDE SSH connections, other hosts and WSL sign-in from a Windows host are outside automatic discovery.'],
   account: ['账号：{value}', 'Account: {value}'],
   remaining: ['剩余：{value}', 'Remaining: {value}'],
+  agentsPath: ['全局 AGENTS.md 路径：{value}', 'Global AGENTS.md path: {value}'],
   accountId: ['额度账号 ID：{value}', 'Quota account ID: {value}'],
   checkedAt: ['查询时间：{value}', 'Last checked: {value}'],
   refreshInterval: ['刷新时间间隔：{value}', 'Refresh interval: {value}'],

@@ -415,6 +415,17 @@ test('IDE 来源使用官方插件同宿主的共享目录，不继承自定义 
   }
 });
 
+test('Credits 与当前查询环境的全局配置路径一起显示', async () => {
+  const h = await harness({ quota: { rateLimits: { credits: { balance: '417' } } } });
+  try {
+    await h.api.refresh();
+    const state = h.api.getState();
+    assert.match(state.text, /417 Credits/);
+    assert.match(state.tooltip, /417 Credits/);
+    assert.ok(state.tooltip.includes(path.join(h.home, 'AGENTS.md')));
+  } finally { await h.dispose(); }
+});
+
 test('周额度、未登录和 API Key 状态在扩展中正确呈现', async () => {
   for (const [scenario, text] of [
     [{ quota: { rateLimits: { secondary: { usedPercent: 10, windowDurationMins: 10080 } } } }, 'Codex [本地] 周 90%'],

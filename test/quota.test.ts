@@ -5,6 +5,18 @@ import { activeTarget, hostIpAddress } from '../src/environment';
 
 const window = (usedPercent: number, windowDurationMins: number | null) => ({ usedPercent, windowDurationMins, resetsAt: 2_000_000_000 });
 
+test('Credits 保留零和小数，区分不限额、无数据与其他模型', () => {
+  const read = (credits: unknown) => parseQuota({
+    rateLimits: { credits: { balance: '99' } },
+    rateLimitsByLimitId: { codex: { credits } }
+  }).credits;
+  assert.equal(read({ balance: 0 }), '0');
+  assert.equal(read({ balance: '12.50' }), '12.50');
+  assert.equal(read({ unlimited: true }), '∞');
+  assert.equal(read({ balance: 'bad' }), undefined);
+  assert.equal(read(null), undefined);
+});
+
 test('5 小时与周窗口显示剩余百分比，而不是已使用百分比', () => {
   assert.equal(quotaText(parseQuota({ rateLimits: { primary: window(25, 300), secondary: window(40, 10080) } })), '5 小时 75% · 周 60%');
 });

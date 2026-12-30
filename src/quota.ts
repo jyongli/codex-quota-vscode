@@ -5,6 +5,7 @@ export interface QuotaWindow {
 }
 
 export interface Quota {
+  credits?: string;
   fiveHour?: QuotaWindow;
   weekly?: QuotaWindow;
   accountId?: string;
@@ -46,6 +47,15 @@ export function parseQuota(value: unknown): Quota {
     throw fail('otherModel');
   }
   const quota: Quota = { bucket: 'codex' };
+  const credits = snapshot.credits;
+  if (record(credits)) {
+    const balance = String(credits.balance ?? '').trim();
+    if (credits.unlimited === true) quota.credits = '∞';
+    else if ((typeof credits.balance === 'string' || typeof credits.balance === 'number')
+      && /^-?\d+(?:\.\d+)?$/.test(balance) && Number.isFinite(Number(balance))) {
+      quota.credits = balance;
+    }
+  }
   if (typeof value.accountId === 'string') quota.accountId = value.accountId;
   for (const candidate of [snapshot.primary, snapshot.secondary]) {
     if (candidate == null) continue;
@@ -72,9 +82,10 @@ export function percent(window: QuotaWindow | undefined): string {
 }
 
 export function quotaText(quota: Quota, language: Language = 'zh-CN'): string {
-  return quota.fiveHour
+  const windows = quota.fiveHour
     ? t(language, 'quotaBoth', { five: percent(quota.fiveHour), weekly: percent(quota.weekly) })
     : t(language, 'quotaWeekly', { weekly: percent(quota.weekly) });
+  return quota.credits === undefined ? windows : windows + ' · ' + quota.credits + ' Credits';
 }
 
 export function accountText(account: Account, language: Language = 'zh-CN'): string {

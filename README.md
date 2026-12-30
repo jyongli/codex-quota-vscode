@@ -2,6 +2,10 @@
 
 中文 | [English](README.en.md)
 
+- 状态栏和悬浮详情显示当前 Codex 账号返回的 Credits 余额。支持零余额、小数和不限额，接口未返回余额时省略该项。
+- 悬浮详情显示当前查询环境的全局 AGENTS.md 默认路径，随本地、远程和自定义 Codex Home 切换。路径仅供定位，不代表文件存在或已加载，也不列出项目级指令。
+- 保持原扩展 ID 和设置。下载本页 VSIX，在 VS Code 扩展视图中选择“从 VSIX 安装”即可更新。
+
 Codex Quota 是一个 **Visual Studio Code（VS Code）插件**，用于在 VS Code 状态栏查看插件实际运行环境中 **Codex CLI 当前 ChatGPT 账号**的剩余额度。
 
 - 有明确的 5 小时窗口：`Codex [本地] 5 小时 75% · 周 60%`。
@@ -17,17 +21,17 @@ Codex Quota 是一个 **Visual Studio Code（VS Code）插件**，用于在 VS C
 
 要求桌面 VS Code 1.95+。插件优先使用所在机器已有的官方 [Codex CLI](https://github.com/openai/codex)（建议 0.116.0+）；默认 `codex` 命令缺失时自动安装。自动安装需要该机器的 npm 和网络。
 
-从 [GitHub Releases](https://github.com/jyongli/codex-quota-vscode/releases) 下载 **0.1.17**，只需一个安装包：
+从 [GitHub Releases](https://github.com/jyongli/codex-quota-vscode/releases) 下载 **0.1.18**，只需一个安装包：
 
-- [Codex Quota 安装包 codex-quota-monitor-ujyong-0.1.17.vsix](https://github.com/jyongli/codex-quota-vscode/releases/download/v0.1.17/codex-quota-monitor-ujyong-0.1.17.vsix)
-- [安装包 SHA256](https://github.com/jyongli/codex-quota-vscode/releases/download/v0.1.17/codex-quota-monitor-ujyong-0.1.17.vsix.sha256)
+- [Codex Quota 安装包 codex-quota-monitor-ujyong-0.1.18.vsix](https://github.com/jyongli/codex-quota-vscode/releases/download/v0.1.18/codex-quota-monitor-ujyong-0.1.18.vsix)
+- [安装包 SHA256](https://github.com/jyongli/codex-quota-vscode/releases/download/v0.1.18/codex-quota-monitor-ujyong-0.1.18.vsix.sha256)
 
 本地窗口在“本地”安装；连接 SSH／WSL／容器后，在对应远程分组安装 **同一个 Codex Quota 插件、同一个 VSIX**。两端使用同一扩展 ID `ujyong.codex-quota-monitor-ujyong`，各自读取所在机器上已登录的 Codex CLI。
 
 从 VS Code 扩展视图的“…”菜单选择 **Install from VSIX / 从 VSIX 安装**。本地安装也可执行：
 
 ```sh
-code --install-extension codex-quota-monitor-ujyong-0.1.17.vsix
+code --install-extension codex-quota-monitor-ujyong-0.1.18.vsix
 ```
 
 本版 Marketplace 发布者为 **`ujyong`**，扩展名称为 **`codex-quota-monitor-ujyong`**；原名称 `codex-quota-vscode` 在商店已被占用。如果安装过旧 ID **`jyongli.codex-quota-vscode`** 或 **`ujyong.codex-quota-vscode`**，请先在本地与对应远程端卸载旧插件，再安装新版；VS Code 将不同 ID 视为独立扩展，不能原地更新，同时启用会产生重复状态栏。现有 `codexQuota.*` 设置及 Codex CLI 登录继续使用，无须重新登录。
